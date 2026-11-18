@@ -1,10 +1,10 @@
 # Artist Feed: User Guide
 
-Nov 4, 2026
+Nov 17, 2026
 
 ## About this guide
 
-This guide describes Artist Feed version 97. The version number is shown in small grey text beside the title at the top of the app.
+This guide describes Artist Feed version 98. The version number is shown in small grey text beside the title at the top of the app.
 
 Artist Feed is free to use, copy, change and share under the MIT License (the `LICENSE` file in the app's folder).
 
@@ -715,6 +715,7 @@ Versions 1 and 2 were delivered before the app showed a version number; the numb
 
 | Version | What changed |
 | --- | --- |
+| 98 | Link Finder: a vinyl side or track number before a track's title on Bandcamp ("A2 Hand Hook", "B1. Title", "01 - Title") no longer stops a match. A bare number that is part of the title, as in "2 The Front", still counts. |
 | 97 | Purchase list: Sort by (newest or oldest saved, artist, title, or not owned first), remembered. The button now reads Purchase List. |
 | 96 | Purchase list: a Save button on every Bandcamp track and release (a Save column in the list, a button on cards) puts it on a list of links to buy later. The Purchase list button replaces Downloads; it has a yellow border in the three days before Bandcamp Friday and turns green on the day. Anything already in your purchases says Owned, including a track from an album you bought whole. |
 | 95 | Tracked Artists: the Add row and Import CSV buttons are gone. Type in the empty row at the bottom of the table (a new one appears as you type), or paste a list into the box under the table. |

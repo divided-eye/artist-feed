@@ -922,6 +922,12 @@ def test_edits_remixes_and_bootlegs_belong_to_whoever_made_them(client):
     assert verdict("Sean Paul", edit, {"name": "Sean Paul - Temperature [River Dub edit]", "artists": ["Some Label"]}) == "bandcamp"
     assert verdict("Dayzero", "Blur", {"name": "Blur (Someone Remix)", "artists": ["Dayzero"]}) == "bandcamp_check"
     assert verdict("Dayzero", "Blur", {"name": "Blur (Original Mix)", "artists": ["Dayzero"]}) == "bandcamp"
+    # A vinyl side or track number before the title on the page; a bare number is part of the title
+    hokuto = {"artists": ["DubColonyMusic"], "context": ["Mob Killa Hokuto EP"]}
+    for page in ("A2 Hand Hook", "B1. Hand Hook", "AA1 - Hand Hook", "01 - Hand Hook"):
+        assert verdict("Mob Killa", "Hand Hook", {**hokuto, "name": page}) == "bandcamp", page
+    assert verdict("Mob Killa", "The Front", {**hokuto, "name": "2 The Front"}) == ""
+    assert verdict("Mob Killa", "2 The Front", {**hokuto, "name": "2 The Front"}) == "bandcamp"
 
     def run(rows):
         text = "Artist\tTitle\n" + "\n".join(f"{a}\t{t}" for a, t in rows)

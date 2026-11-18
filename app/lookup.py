@@ -400,17 +400,27 @@ def release_context(rel: dict) -> list:
             slug_words(rel.get("release_url"))]
 
 
+# A vinyl side or track number written before a title: "A2 Hand Hook", "B1. Snake Fangs", "AA1 - Dub",
+# "01 - Intro". A bare number ("2 The Front") is part of the title and is left alone.
+_POSITION = re.compile(r"^\s*(?:[A-Ha-h]{1,2}\d{1,2}(?:\s*[.)\]:\-\u2013\u2014])?|\d{1,2}\s*[.)\]:\-\u2013\u2014])\s+(?=\S)")
+
+
 def score(artist: str, title: str, cand: dict) -> tuple:
     """(title score, artist score) for a candidate {"name", "artists": [names...], "context": [text...]}.
     "context" is free text around the release (its title, its address); the wanted artist appearing
     there as whole words counts as an artist match."""
     want_title, wanted = norm(title), artist_parts(artist)
     name = cand.get("name") or ""
-    prefix, _, rest = name.partition(" - ")            # label pages often title tracks "Artist - Title"
-    t = max(title_sim(want_title, norm(name)), title_sim(want_title, norm(rest)) if rest else 0.0)
-    have = [p for n in cand.get("artists") or [] for p in artist_parts(n or "")]
-    if rest:
-        have += artist_parts(prefix)
+    names = [name]
+    unnumbered = _POSITION.sub("", name, count=1)
+    if unnumbered != name and not _POSITION.match(title or ""):
+        names.append(unnumbered)                       # compared both ways: the better one counts
+    t, have = 0.0, [p for n in cand.get("artists") or [] for p in artist_parts(n or "")]
+    for each in names:
+        prefix, _, rest = each.partition(" - ")         # label pages often title tracks "Artist - Title"
+        t = max(t, title_sim(want_title, norm(each)), title_sim(want_title, norm(rest)) if rest else 0.0)
+        if rest:
+            have += artist_parts(prefix)
     a = max((name_sim(w, h) for w in wanted for h in have), default=0.0)
     if a < 0.9 and wanted:
         around = " " + " ".join(norm(c) for c in cand.get("context") or [] if c) + " "
