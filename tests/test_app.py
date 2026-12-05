@@ -21,6 +21,7 @@ os.environ["DISABLE_DEEP_READ"] = "1"
 os.environ["LOOKUP_FALLBACK"] = "bandcamp"     # the older tests were written with this preference
 os.environ["DEEP_READ_EXTRA_SECONDS"] = "0"
 os.environ["BANDCAMP_BACKOFF_SECONDS"] = "0"
+os.environ["BANDCAMP_QUIET_HOURS"] = "0"          # the test pages' releases age; quiet-page tests set it themselves
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -1888,6 +1889,29 @@ def test_purchase_list_and_what_you_own(client):
         db.execute("DELETE FROM artists WHERE id=?", (artist,))
 
 
+def test_hide_sample_packs(client):
+    """Hide sample packs: by title, or by being nearly all clips a few seconds long."""
+    now = db.now()
+    artist = db.execute("INSERT INTO artists(name, created_at) VALUES('Pack Test', ?)", (now,))
+    acc = db.execute("INSERT INTO accounts(artist_id, source, handle, url) VALUES(?, 'bandcamp', 'packtest', 'https://packtest.bandcamp.com')", (artist,))
+    def post(title, lengths):
+        pid = db.execute("INSERT INTO posts(account_id, external_id, title, url, kind, author, first_seen, published_at, detailed) VALUES(?,?,?,?,?,?,?,?,1)",
+                         (acc, title, title, "https://packtest.bandcamp.com/album/" + title.replace(" ", "-"), "album", "Pack Test", now, "2026-12-01"))
+        for i, d in enumerate(lengths):
+            db.execute("INSERT INTO tracks(post_id, position, title, duration, url) VALUES(?,?,?,?,?)", (pid, i + 1, f"T{i}", d, f"https://packtest.bandcamp.com/track/{pid}-{i}"))
+    post("Sample Pack 2 - Sound Clash", [200, 210])
+    post("Kick Collection", [1, 2, 1, 3, 2, 1])
+    post("Real EP", [240, 250, 260, 2, 230])
+    try:
+        def titles(path):
+            return {r.get("release") or r.get("title") for r in client.get(path).json() if (r.get("artist") or r.get("tracked_artist")) == "Pack Test"}
+        assert titles("/api/feed?limit=200") == {"Sample Pack 2 - Sound Clash", "Kick Collection", "Real EP"}
+        assert titles("/api/feed?limit=200&samples=1") == {"Real EP"}
+        assert {r["release"] for r in client.get("/api/tracks?limit=1000&samples=1").json() if r["tracked_artist"] == "Pack Test"} == {"Real EP"}
+    finally:
+        db.execute("DELETE FROM artists WHERE id=?", (artist,))
+
+
 def test_bandcamp_friday_dates(client):
     from datetime import date
     from app import purchase_list as pl
@@ -2347,6 +2371,7 @@ def test_quiet_bandcamp_pages_rest_between_checks(monkeypatch):
     still-loading and other sites' pages are always checked."""
     from datetime import datetime, timedelta, timezone
     from app import refresh
+    monkeypatch.setattr(refresh, "QUIET_HOURS", 6)
     ago = lambda **kw: (datetime.now(timezone.utc) - timedelta(**kw)).strftime("%Y-%m-%dT%H:%M:%SZ")
     newest = {1: ago(days=400), 2: ago(days=10), 3: ago(days=400), 4: ago(days=400), 5: ago(days=400), 6: ago(days=400)}
     monkeypatch.setattr(refresh.db, "query", lambda sql, args=(): [{"account_id": k, "newest": v} for k, v in newest.items()])

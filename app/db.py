@@ -125,6 +125,17 @@ ADDED_POST_COLUMNS = {
 # a lower number are re-read (a few per refresh) to pick it up.
 DETAIL_VERSION = 3
 
+# A sample pack, for "Hide sample packs": its title says so ("Sample Pack 2", "Drum Kit", "One Shots",
+# "Loop Pack"...), or it is a release of five or more tracks that are nearly all a few seconds long.
+_PACK_WORDS = ["sample pack", "samplepack", "sample kit", "sample library", "samples vol", "drum kit", "drumkit",
+               "one shot", "one-shot", "oneshot", "loop pack", "loops pack", "loop kit", "construction kit",
+               "sound kit", "stem pack", "stems pack", "preset pack", "midi pack"]
+SAMPLE_PACK = ("(" + " OR ".join(f"lower(COALESCE(p.title,'') || ' ' || COALESCE(p.release,'')) LIKE '%{w}%'"
+                                 for w in _PACK_WORDS)
+               + " OR ((SELECT COUNT(*) FROM tracks s WHERE s.post_id=p.id) >= 5 AND"
+               " (SELECT COUNT(*) FROM tracks s WHERE s.post_id=p.id AND s.duration < 15) * 5 >="
+               " (SELECT COUNT(*) FROM tracks s WHERE s.post_id=p.id) * 4))")
+
 
 def migrate(c):
     have = {r[1] for r in c.execute("PRAGMA table_info(posts)")}
@@ -396,6 +407,8 @@ def _filters(source, artist_id, q, fields, more=None, per_track=False):
         else:   # a release goes only when none of its tracks can be played
             where.append("NOT (a.source='bandcamp' AND EXISTS(SELECT 1 FROM tracks WHERE post_id=p.id)"
                          " AND NOT EXISTS(SELECT 1 FROM tracks WHERE post_id=p.id AND duration IS NOT NULL))")
+    if more.get("samples"):                    # leave out sample packs
+        where.append(f"NOT ({SAMPLE_PACK})")
     if more.get("length") in LENGTHS:
         low, high = LENGTHS[more["length"]]
         test = "{d}>=?" + (" AND {d}<?" if high is not None else "")

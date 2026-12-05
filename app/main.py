@@ -19,7 +19,7 @@ from . import db, follows, lookup, pace, purchase_list, refresh, saved, sites
 from .sources import SOURCES
 from .sources.base import SourceError
 
-VERSION = "98"   # shown beside the title, so you can tell which version is running
+VERSION = "99"   # shown beside the title, so you can tell which version is running
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 
 
@@ -503,14 +503,14 @@ def delete_account(account_id: int):
 
 def more_filters(year: Optional[str] = None, label: Optional[str] = None,
                  kind: Optional[str] = None, length: Optional[str] = None, hidden: Optional[str] = None,
-                 preview: Optional[str] = None, since: Optional[str] = None, until: Optional[str] = None,
+                 preview: Optional[str] = None, samples: Optional[str] = None, since: Optional[str] = None, until: Optional[str] = None,
                  date_by: Optional[str] = None, focus: Optional[str] = None, workspace: Optional[str] = None):
     """The optional filters every view and the export accept. hidden=1 also shows hidden items;
-    preview=1 leaves out tracks that can't be listened to yet; since/until (YYYY-MM-DD) keep a
+    preview=1 leaves out tracks that can't be listened to yet; samples=1 leaves out sample packs; since/until (YYYY-MM-DD) keep a
     date range, by posted date (date_by=posted, the default) or release date (date_by=released)."""
     day = lambda v: v if v and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else None
     return {"year": year, "label": label, "kind": kind, "length": length, "hidden": hidden == "1",
-            "preview": preview == "1", "since": day(since), "until": day(until),
+            "preview": preview == "1", "samples": samples == "1", "since": day(since), "until": day(until),
             "date_by": "released" if date_by == "released" else "posted",
             "focus_ids": _workspace_ids(workspace or ("focus" if focus == "1" else None))}
 

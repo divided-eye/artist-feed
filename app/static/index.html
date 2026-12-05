@@ -169,6 +169,11 @@ matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { i
   .list td.hide { padding: 4px 6px; text-align: center; }
   .rowhide { border: 0; background: transparent; color: var(--muted); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
   .rowhide:hover { color: var(--danger); background: var(--panel-2); }
+  /* "Hide release" beside the release name: faint until the row is pointed at */
+  td.rel .relhide { margin-left: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 11px;
+    padding: 1px 7px; border-radius: 999px; cursor: pointer; opacity: .35; white-space: nowrap; }
+  tr:hover td.rel .relhide, td.rel .relhide:focus-visible { opacity: 1; }
+  td.rel .relhide:hover { color: var(--danger); border-color: var(--danger); }
   .list tbody tr.playing td, .list tbody tr.playing:hover td { background: var(--playing-row); }
   tr.playing .rowplay { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .art { aspect-ratio: 1; background: var(--panel-2); position: relative; display: grid; place-items: center;
@@ -517,6 +522,7 @@ matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { i
       <option value="posted">by posted date</option><option value="released">by release date</option>
     </select>
     <label class="opt" title="Leave out Bandcamp tracks that can't be listened to yet, such as the unreleased tracks of a pre-order"><input type="checkbox" id="fPreview"> Hide no-preview tracks</label>
+    <label class="opt" title="Leave out sample packs: releases whose title says so (sample pack, drum kit, one shots, loop pack...), or that are nearly all clips of a few seconds"><input type="checkbox" id="fSamples"> Hide sample packs</label>
     <label class="opt" title="Show the items you have hidden, so you can put them back"><input type="checkbox" id="fHidden"> Show hidden (<span id="hiddenCount">0</span>)</label>
     <button class="btn small" id="clearFilters" hidden>Clear filters</button>
     <div class="row2">                         <!-- own line: how many results on the left, page and column controls on the right -->
@@ -787,6 +793,8 @@ document.querySelectorAll("[data-icon]").forEach(el => el.insertAdjacentHTML("af
 let sources = [], artists = [], filter = { source: "", artist_id: "", q: "", year: "", label: "", kind: "", length: "", hidden: "", range: "", since: "", until: "", dateBy: "posted", workspace: "" }, offset = 0, wasRefreshing = false, newShown = 0, newSoFar = 0;
 let hideNoPreview = false;      // a standing preference, kept in this browser; not cleared by "Clear filters"
 try { hideNoPreview = localStorage.getItem("hideNoPreview") === "1"; } catch {}
+let hideSamples = false;        // the same kind of standing preference
+try { hideSamples = localStorage.getItem("hideSamples") === "1"; } catch {}
 let view = "grid", sort = { key: "posted", dir: "desc" }, playing = null;
 try { if (localStorage.getItem("view") === "list") view = "list"; } catch {}
 
@@ -949,6 +957,7 @@ function filterQuery(extra) {
   if (filter.hidden) q.set("hidden", "1");
   if (filter.workspace) q.set("workspace", filter.workspace);
   if (hideNoPreview) q.set("preview", "1");
+  if (hideSamples) q.set("samples", "1");
   const [since, until] = dateRange();
   if (since) q.set("since", since);
   if (until) q.set("until", until);
@@ -1175,9 +1184,14 @@ function listRow(r) {
       : el("a", { class: "rowplay", href: link, target: "_blank", rel: "noopener noreferrer", "aria-label": `Open ${name} on ${s.label}`, text: "↗" })),
     relCell(r, it, name),
     ...colOrder.filter(k => !colHidden.has(k)).map(k => ({
-      artist: () => cell(r.artist, "t"), label: () => cell(r.label, "t dim"), release: () => r.note
-        ? el("td", { class: "t", title: `${r.release || ""} (${r.note})` }, r.release || "", el("small", { class: "note", text: " · " + r.note }))
-        : cell(r.release, "t"), track: () => cell(r.track, "t"),
+      artist: () => cell(r.artist, "t"), label: () => cell(r.label, "t dim"),
+      release: () => el("td", { class: "t rel", title: r.note ? `${r.release || ""} (${r.note})` : r.release || null },
+        r.release || "", r.note ? el("small", { class: "note", text: " · " + r.note }) : null,
+        // Hides the whole release (every one of its tracks), as the grid's hide does
+        r.release && !r.release_hidden ? el("button", { class: "relhide", text: "Hide release", title: `Hide the whole release "${r.release}" from the feed`,
+          "aria-label": "Hide release: " + r.release,
+          onclick: e => { e.stopPropagation(); setHidden(r.post_id, true, [...$("listBody").querySelectorAll(`tr[data-post="${r.post_id}"]`)]); } }) : null),
+      track: () => cell(r.track, "t"),
       duration: () => el("td", { class: "n dim", text: clock(r.duration) }),
       date: () => el("td", { class: "n dim", text: (r.published_at || "").slice(0, 4), title: r.published_at ? "Released " + r.published_at.slice(0, 10) : null }),
       released: () => el("td", { class: "n dim", text: (r.published_at || "").slice(0, 10), title: r.published_at ? "Release date given by the artist" : "No release date given" }),
@@ -2581,6 +2595,12 @@ $("fPreview").checked = hideNoPreview;
 $("fPreview").onchange = e => {
   hideNoPreview = e.target.checked;
   try { localStorage.setItem("hideNoPreview", hideNoPreview ? "1" : "0"); } catch {}
+  loadFeed();
+};
+$("fSamples").checked = hideSamples;
+$("fSamples").onchange = e => {
+  hideSamples = e.target.checked;
+  try { localStorage.setItem("hideSamples", hideSamples ? "1" : "0"); } catch {}
   loadFeed();
 };
 $("pageWidth").onchange = e => setPageWidth(e.target.value);

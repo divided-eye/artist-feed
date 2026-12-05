@@ -1,10 +1,10 @@
 # Artist Feed: User Guide
 
-Nov 17, 2026
+Dec 5, 2026
 
 ## About this guide
 
-This guide describes Artist Feed version 98. The version number is shown in small grey text beside the title at the top of the app.
+This guide describes Artist Feed version 99. The version number is shown in small grey text beside the title at the top of the app.
 
 Artist Feed is free to use, copy, change and share under the MIT License (the `LICENSE` file in the app's folder).
 
@@ -255,8 +255,9 @@ Workspaces are set up in Tracked Artists. Press **Workspaces** to add one, renam
 | Search | Matches artist, label, release and track names, a moment after you stop typing (Enter searches at once). The ✕ at its right end empties it; the filter box in Tracked Artists and the search box for saved results have one too. If the feed can't be loaded, a red message beside the status line says so. |
 | Year, Label, Type, Length | Narrow by release year, label (or no label), albums and EPs versus single tracks, and track length |
 | Hide no-preview tracks | Leaves out Bandcamp tracks that cannot be played yet |
-| Show hidden | Shows releases you have hidden, dimmed, so you can restore them |
-| Clear filters | Resets everything above except Hide no-preview tracks |
+| Hide sample packs | Leaves out sample packs: releases whose title says so (sample pack, drum kit, one shots, loop pack, construction kit and similar), and releases of five or more tracks that are nearly all under 15 seconds long. Remembered in this browser |
+| Show hidden | Shows releases you have hidden, dimmed, so you can restore them. In the list, Hide release beside a release's name (it shows clearly when you point at the row) hides the whole release, every track of it; the ✕ at the end of a row hides just that track |
+| Clear filters | Resets everything above except Hide no-preview tracks and Hide sample packs |
 | Page width | Standard, Wide or Full window |
 
 Filters apply to both views and to the export. The date menu sits next to the length menu. It keeps the last 7, 30, 90 days or 12 months, or a range you pick with two dates; a second menu chooses whether that goes by posted date (the release date is used where a post has none) or by release date. Show, at the left of the line below the filters (with Page width, Reset column widths and Edit Columns on the right), limits the page to the first 25 to 500 results in the current sort order, and the export is limited the same way.
@@ -715,6 +716,7 @@ Versions 1 and 2 were delivered before the app showed a version number; the numb
 
 | Version | What changed |
 | --- | --- |
+| 99 | Hide sample packs, beside Hide no-preview tracks, leaves out sample pack releases. In the list, a Hide release button beside each release's name hides the whole release. |
 | 98 | Link Finder: a vinyl side or track number before a track's title on Bandcamp ("A2 Hand Hook", "B1. Title", "01 - Title") no longer stops a match. A bare number that is part of the title, as in "2 The Front", still counts. |
 | 97 | Purchase list: Sort by (newest or oldest saved, artist, title, or not owned first), remembered. The button now reads Purchase List. |
 | 96 | Purchase list: a Save button on every Bandcamp track and release (a Save column in the list, a button on cards) puts it on a list of links to buy later. The Purchase list button replaces Downloads; it has a yellow border in the three days before Bandcamp Friday and turns green on the day. Anything already in your purchases says Owned, including a track from an album you bought whole. |
