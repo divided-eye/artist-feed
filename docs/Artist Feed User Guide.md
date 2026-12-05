@@ -4,7 +4,7 @@ Dec 5, 2026
 
 ## About this guide
 
-This guide describes Artist Feed version 99. The version number is shown in small grey text beside the title at the top of the app.
+This guide describes Artist Feed version 100. The version number is shown in small grey text beside the title at the top of the app.
 
 Artist Feed is free to use, copy, change and share under the MIT License (the `LICENSE` file in the app's folder).
 
@@ -256,7 +256,7 @@ Workspaces are set up in Tracked Artists. Press **Workspaces** to add one, renam
 | Year, Label, Type, Length | Narrow by release year, label (or no label), albums and EPs versus single tracks, and track length |
 | Hide no-preview tracks | Leaves out Bandcamp tracks that cannot be played yet |
 | Hide sample packs | Leaves out sample packs: releases whose title says so (sample pack, drum kit, one shots, loop pack, construction kit and similar), and releases of five or more tracks that are nearly all under 15 seconds long. Remembered in this browser |
-| Show hidden | Shows releases you have hidden, dimmed, so you can restore them. In the list, Hide release beside a release's name (it shows clearly when you point at the row) hides the whole release, every track of it; the ✕ at the end of a row hides just that track |
+| Show hidden | Shows releases you have hidden, dimmed, so you can restore them. In the list, Hide release beside a release's name (always shown; a long name is shortened to make room) hides the whole release, every track of it; the ✕ at the end of a row hides just that track |
 | Clear filters | Resets everything above except Hide no-preview tracks and Hide sample packs |
 | Page width | Standard, Wide or Full window |
 
@@ -716,6 +716,7 @@ Versions 1 and 2 were delivered before the app showed a version number; the numb
 
 | Version | What changed |
 | --- | --- |
+| 100 | The Hide release button is a smaller two-line button, always shown: a long release name is shortened with … so the button stays in view in a narrow column. |
 | 99 | Hide sample packs, beside Hide no-preview tracks, leaves out sample pack releases. In the list, a Hide release button beside each release's name hides the whole release. |
 | 98 | Link Finder: a vinyl side or track number before a track's title on Bandcamp ("A2 Hand Hook", "B1. Title", "01 - Title") no longer stops a match. A bare number that is part of the title, as in "2 The Front", still counts. |
 | 97 | Purchase list: Sort by (newest or oldest saved, artist, title, or not owned first), remembered. The button now reads Purchase List. |

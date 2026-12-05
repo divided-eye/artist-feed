@@ -169,11 +169,12 @@ matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { i
   .list td.hide { padding: 4px 6px; text-align: center; }
   .rowhide { border: 0; background: transparent; color: var(--muted); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
   .rowhide:hover { color: var(--danger); background: var(--panel-2); }
-  /* "Hide release" beside the release name: faint until the row is pointed at */
-  td.rel .relhide { margin-left: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 11px;
-    padding: 1px 7px; border-radius: 999px; cursor: pointer; opacity: .35; white-space: nowrap; }
-  tr:hover td.rel .relhide, td.rel .relhide:focus-visible { opacity: 1; }
-  td.rel .relhide:hover { color: var(--danger); border-color: var(--danger); }
+  /* "Hide release" beside the release name: two short lines, always in view however narrow the column */
+  td.relcell .relwrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  td.relcell .relname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.relcell .relhide { flex: none; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 10px;
+    line-height: 1.1; padding: 2px 6px; border-radius: 6px; cursor: pointer; text-align: center; }
+  td.relcell .relhide:hover { color: var(--danger); border-color: var(--danger); }
   .list tbody tr.playing td, .list tbody tr.playing:hover td { background: var(--playing-row); }
   tr.playing .rowplay { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .art { aspect-ratio: 1; background: var(--panel-2); position: relative; display: grid; place-items: center;
@@ -1185,12 +1186,15 @@ function listRow(r) {
     relCell(r, it, name),
     ...colOrder.filter(k => !colHidden.has(k)).map(k => ({
       artist: () => cell(r.artist, "t"), label: () => cell(r.label, "t dim"),
-      release: () => el("td", { class: "t rel", title: r.note ? `${r.release || ""} (${r.note})` : r.release || null },
-        r.release || "", r.note ? el("small", { class: "note", text: " · " + r.note }) : null,
-        // Hides the whole release (every one of its tracks), as the grid's hide does
-        r.release && !r.release_hidden ? el("button", { class: "relhide", text: "Hide release", title: `Hide the whole release "${r.release}" from the feed`,
-          "aria-label": "Hide release: " + r.release,
-          onclick: e => { e.stopPropagation(); setHidden(r.post_id, true, [...$("listBody").querySelectorAll(`tr[data-post="${r.post_id}"]`)]); } }) : null),
+      release: () => el("td", { class: "t relcell", title: r.note ? `${r.release || ""} (${r.note})` : r.release || null },
+        el("div", { class: "relwrap" },
+          // the name is cut short with "…"; the button beside it always stays in view
+          el("span", { class: "relname" }, r.release || "", r.note ? el("small", { class: "note", text: " · " + r.note }) : null),
+          // Hides the whole release (every one of its tracks), as the grid's hide does
+          r.release && !r.release_hidden ? el("button", { class: "relhide", title: `Hide the whole release "${r.release}" from the feed`,
+            "aria-label": "Hide release: " + r.release,
+            onclick: e => { e.stopPropagation(); setHidden(r.post_id, true, [...$("listBody").querySelectorAll(`tr[data-post="${r.post_id}"]`)]); } },
+            "Hide", el("br"), "release") : null)),
       track: () => cell(r.track, "t"),
       duration: () => el("td", { class: "n dim", text: clock(r.duration) }),
       date: () => el("td", { class: "n dim", text: (r.published_at || "").slice(0, 4), title: r.published_at ? "Released " + r.published_at.slice(0, 10) : null }),
